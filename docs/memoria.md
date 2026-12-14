@@ -140,6 +140,60 @@ flowchart TD
 
 La validación y el guardado son dos pasos distintos. El valor `true` que devuelve `createDeck` indica que el nombre superó la validación. Si la escritura falla después, el ViewModel comunica «Error al guardar el mazo» mediante el estado de la interfaz.
 
+## 5. Gestión y persistencia de datos
+
+### 5.1. Qué se guarda en el dispositivo
+
+Elegimos SQLite porque el estudiante necesita conservar sus mazos entre sesiones y consultarlos sin conexión. La relación entre mazos y tarjetas también permite resolver dos operaciones frecuentes en la propia base de datos: contar las tarjetas de cada mazo y eliminarlas cuando se borra el mazo.
+
+[FlashMindDbHelper](../app/src/main/java/com/pamn/flashmind/data/FlashMindDbHelper.kt) utiliza `SQLiteOpenHelper` para gestionar el archivo local `flashmind.db`. Al crear la base de datos, `onCreate` genera las dos tablas e inserta los mazos de ejemplo. Esta carga inicial no se repite cada vez que se abre la aplicación.
+
+El progreso del repaso tiene una duración distinta. La posición actual, la visibilidad de la respuesta y los aciertos se mantienen en memoria en `StudySessionState`. Si Android termina el proceso, los mazos y las tarjetas siguen guardados, pero no se puede recuperar el punto exacto del repaso. La versión actual tampoco conserva un historial de resultados.
+
+### 5.2. Modelo relacional
+
+```mermaid
+erDiagram
+    decks ||--o{ flashcards : contiene
+    decks {
+        INTEGER id PK
+        TEXT title
+        TEXT description
+        INTEGER created_at
+    }
+    flashcards {
+        INTEGER id PK
+        INTEGER deck_id FK
+        TEXT question
+        TEXT answer
+    }
+```
+
+*Figura 4. Esquema de la versión 1 de flashmind.db. PK identifica la clave primaria y FK la clave foránea.*
+
+Cada mazo puede contener cero o más tarjetas. Cada tarjeta pertenece a un único mazo mediante `flashcards.deck_id`, que hace referencia a `decks.id`. Las dos tablas tienen un identificador entero autoincremental. Los demás campos se declaran con `NOT NULL`.
+
+En `decks`, el campo `created_at` registra el momento de creación en milisegundos y permite mostrar primero los mazos más recientes. La descripción es opcional en el formulario. Si se omite, se guarda una cadena vacía. Esta distinción también explica por qué validamos el título, la pregunta y la respuesta en la aplicación: una cadena vacía cumple la restricción `NOT NULL`, pero no sirve como contenido de estudio.
+
+### 5.3. Recuento de tarjetas e integridad de los datos
+
+Al crear el mazo «PAMN» en la [prueba P02](pruebas.md), la lista mostraba cero tarjetas. Tras añadir la primera, el contador pasó a uno. El método `getAllDecks()` obtiene ese valor al consultar la base de datos. El siguiente fragmento simplifica la consulta para mostrar cómo se calcula el contador.
+
+```sql
+SELECT d.id, d.title, COUNT(f.id) AS card_count
+FROM decks AS d
+LEFT JOIN flashcards AS f ON d.id = f.deck_id
+GROUP BY d.id, d.title;
+```
+
+El `LEFT JOIN` conserva los mazos que todavía no tienen tarjetas. En esas filas, `f.id` es nulo y `COUNT(f.id)` devuelve cero. Así evitamos guardar un contador adicional que habría que actualizar después de cada alta o baja.
+
+Al abrir la base de datos, `onConfigure` activa las claves foráneas. Cuando el estudiante confirma el borrado de un mazo, la regla `ON DELETE CASCADE` elimina también sus tarjetas. De este modo, ninguna tarjeta queda asociada a un mazo inexistente.
+
+### 5.4. Límite de la actualización del esquema
+
+En la versión actual, `onUpgrade` elimina las dos tablas y vuelve a crearlas. Si se incrementara la versión de la base de datos con este método, se perdería el material creado por el estudiante. Antes de publicar un cambio de esquema habría que implementar y probar una migración que conserve los datos.
+
 ## 8. Proceso de desarrollo y gestión del proyecto
 
 ### Organización del equipo y aportaciones individuales

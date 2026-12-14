@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pamn.flashmind.data.FlashMindRepository
+import com.pamn.flashmind.model.FlashMindValidator
 import com.pamn.flashmind.model.StudySessionState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,8 +52,9 @@ class FlashMindViewModel(
      * Valida y crea un nuevo mazo en SQLite.
      */
     fun createDeck(title: String, description: String): Boolean {
-        if (title.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "El nombre del mazo no puede estar vacío.") }
+        val error = FlashMindValidator.validateDeckTitle(title)
+        if (error != null) {
+            _uiState.update { it.copy(errorMessage = error) }
             return false
         }
 
@@ -119,10 +121,9 @@ class FlashMindViewModel(
      */
     fun addCard(question: String, answer: String): Boolean {
         val deckId = _uiState.value.selectedDeckId ?: return false
-        if (question.isBlank() || answer.isBlank()) {
-            _uiState.update {
-                it.copy(errorMessage = "La pregunta y la respuesta son obligatorias.")
-            }
+        val error = FlashMindValidator.validateCard(question, answer)
+        if (error != null) {
+            _uiState.update { it.copy(errorMessage = error) }
             return false
         }
 
@@ -163,10 +164,9 @@ class FlashMindViewModel(
         val state = _uiState.value
         val deck = state.selectedDeck ?: return
         val cards = state.selectedDeckCards
-        if (cards.isEmpty()) {
-            _uiState.update {
-                it.copy(errorMessage = "Añade al menos una tarjeta antes de estudiar este mazo.")
-            }
+        val error = FlashMindValidator.validateStudyStart(cards)
+        if (error != null) {
+            _uiState.update { it.copy(errorMessage = error) }
             return
         }
 

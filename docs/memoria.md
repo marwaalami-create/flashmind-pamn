@@ -328,3 +328,15 @@ Durante todo el proyecto utilizamos Google Antigravity y ChatGPT (Codex) como ap
 Por ejemplo, pedimos a Antigravity que nos guiara en la creación del proyecto en Windows. Con Codex, revisamos las capturas del emulador para identificar qué pruebas faltaba documentar. A raíz de esa revisión, intentamos crear un mazo sin nombre y estudiar un mazo vacío. Comprobamos los mensajes que aparecieron en pantalla y guardamos las capturas de ambos casos en el [registro de pruebas](pruebas.md), con los identificadores P09 y P10.
 
 También utilizamos Codex para preparar el README y estructurar la memoria. Para comprobar los resultados técnicos, contrastamos las versiones de las dependencias con la configuración de Gradle y los resultados de las pruebas unitarias con los informes generados por el proyecto.
+
+### 9.1. Generación de código y pruebas con Antigravity
+
+Antigravity generó código para los modelos de datos, la persistencia en SQLite y la interfaz en Jetpack Compose. También intervino en la preparación de las pruebas unitarias. Un ejemplo concreto fue la [incidencia #12](https://github.com/marwaalami-create/flashmind-pamn/issues/12). El objetivo era comprobar el avance de una sesión, el cálculo de aciertos y la validación de entradas sin tener que abrir el emulador.
+
+En la primera implementación, `FlashMindViewModel` comprobaba directamente si el nombre del mazo estaba vacío. Antigravity trasladó esa comprobación y las demás reglas de validación a `FlashMindValidator` y adaptó el ViewModel para consultar sus resultados. También sustituyó la prueba de ejemplo del proyecto por seis pruebas del validador y siete de la sesión de estudio. El [cambio registrado en Git](https://github.com/marwaalami-create/flashmind-pamn/commit/db7facf) permite comparar las dos implementaciones.
+
+### 9.2. Revisión de los resultados y ajustes
+
+Como la misma herramienta generó las reglas y sus pruebas, contrastamos los resultados con los requisitos y con el comportamiento de la aplicación. Por ejemplo, la prueba unitaria comprueba que un nombre vacío devuelve un error. En el emulador verificamos además que el formulario permanecía abierto y que el aviso aparecía junto al campo que había que corregir (P09). Para comprobar el cálculo del porcentaje, comparamos los dos aciertos de cuatro tarjetas con el 50 % mostrado en la pantalla de resultados (P08).
+
+En la documentación, pedimos a Codex que redactara en español el registro de pruebas a partir de las capturas. Al revisar la memoria, distinguimos las funciones observadas en el emulador de las identificadas mediante la lectura del código. Por ejemplo, documentamos la regla de borrado en cascada de SQLite y dejamos pendiente su comprobación manual.

@@ -241,6 +241,52 @@ En [StudySessionState.kt](../app/src/main/java/com/pamn/flashmind/model/StudySes
 
 Por ejemplo, si el estudiante marca como conocida la primera tarjeta de un mazo de cuatro, pasa a la segunda con un acierto. Cuando el índice alcanza el tamaño de la lista, la sesión termina. A partir de ese momento, una llamada adicional a `answerCurrentCard()` devuelve el mismo estado y evita contar dos veces la última respuesta.
 
+## 7. Pruebas y validación
+
+### 7.1. Entorno y preparación
+
+El 14 de diciembre de 2026 probamos FlashMind en el emulador de Android Studio en Windows, con el perfil Small Phone y Android 14 (API 34). Combinamos pruebas manuales de la interfaz con pruebas unitarias de las reglas de validación y del progreso de la sesión.
+
+Los casos P01 a P07 forman un recorrido continuo. Creamos el mazo «PAMN» y añadimos una sola tarjeta para comprobar qué ocurre cuando la primera respuesta también es la última. En P08 usamos las cuatro tarjetas de «Kotlin y Android» para comprobar el cálculo con una combinación de aciertos y fallos. El [registro de pruebas](pruebas.md) vincula los diez casos con sus 17 capturas.
+
+### 7.2. Resultados de las pruebas manuales
+
+| Caso | Condición y acción | Resultado esperado | Resultado observado |
+| --- | --- | --- | --- |
+| P01 | Abrir la aplicación con los datos iniciales. | Ver los mazos y sus contadores. | Aparecieron tres mazos con cuatro tarjetas cada uno. |
+| P02 | Crear «PAMN» con la descripción «Trabajo Final». | Incorporar el mazo a la lista. | Apareció con la descripción indicada y 0 tarjetas. |
+| P03 | Abrir «PAMN» antes de añadir tarjetas. | Indicar cómo empezar. | La pantalla explicó que había que pulsar «+». |
+| P04 | Guardar una pregunta y una respuesta en «PAMN». | Mostrar la tarjeta y actualizar el contador. | Se vieron ambos textos y el botón «Estudiar (1)». |
+| P05 | Iniciar el estudio de «PAMN». | Mostrar solo la pregunta. | La respuesta quedó oculta y el marcador indicó 0 aciertos. |
+| P06 | Pulsar «Ver respuesta». | Revelar la respuesta sin avanzar. | Se mantuvo «Tarjeta 1 de 1» y aparecieron las dos opciones de evaluación. |
+| P07 | Marcar la única tarjeta como conocida. | Terminar la sesión con el 100 %. | Se registraron 1 acierto, 0 fallos y un 100 %. |
+| P08 | Marcar dos de las cuatro tarjetas como conocidas. | Obtener un 50 % de aciertos. | Se registraron 2 aciertos, 2 fallos y un 50 %. |
+| P09 | Pulsar «Crear» con el nombre vacío. | Impedir el alta e indicar el campo obligatorio. | El formulario siguió abierto y mostró el error bajo el nombre. |
+| P10 | Pulsar «Estudiar (0)» en el mazo vacío «Prueba». | Impedir el inicio y explicar el motivo. | Se mantuvo el detalle del mazo y apareció un aviso para añadir una tarjeta. |
+
+Los diez resultados coincidieron con lo previsto. P09 y P10 verifican que el estudiante pueda corregir la entrada desde la misma pantalla. Los avisos son respuestas esperadas de la aplicación.
+
+| P09 · Nombre obligatorio | P10 · Mazo sin tarjetas |
+| :---: | :---: |
+| <img src="capturas/16-error-nombre-vacio.png" width="210" alt="El nombre del mazo no puede estar vacío"> | <img src="capturas/17-error-mazo-sin-tarjetas.png" width="210" alt="Añade al menos una tarjeta antes de estudiar este mazo"> |
+
+*Figura 5. Mensajes de validación observados en el emulador.*
+
+### 7.3. Pruebas unitarias
+
+Ejecutamos las pruebas con JUnit 4 mediante `.\gradlew.bat :app:testDebugUnitTest` desde la raíz del proyecto. Los informes XML de Gradle registraron 13 pruebas superadas, sin fallos, errores ni omisiones.
+
+| Clase | Comprobaciones | Superadas |
+| --- | --- | --- |
+| `FlashMindValidatorTest` | Nombres válidos y en blanco, tarjetas completas e incompletas e inicio del estudio con y sin tarjetas. | 6 de 6 |
+| `StudySessionStateTest` | Estado inicial, revelación de la respuesta, actualización de contadores, fin de sesión, porcentaje con lista vacía, respuesta tras finalizar y reinicio. | 7 de 7 |
+
+Un caso ilustra cómo se complementan ambos tipos de prueba. En P10 comprobamos que la interfaz impide estudiar un mazo vacío. Por separado, una prueba unitaria verifica que el cálculo devuelve cero si recibe una lista vacía, con lo que evita una división por cero incluso si se invoca fuera del recorrido habitual.
+
+### 7.4. Incidencias y límites
+
+El registro de esta ejecución no recoge fallos que requirieran correcciones. Las pruebas unitarias cubren la lógica de validación y estudio. Para ampliar la verificación habría que probar el borrado en cascada, reabrir la aplicación sin conexión y comprobar que conserva las tarjetas. También queda pendiente repetir el recorrido en un dispositivo físico y en la versión mínima compatible.
+
 ## 8. Proceso de desarrollo y gestión del proyecto
 
 ### Organización del equipo y aportaciones individuales

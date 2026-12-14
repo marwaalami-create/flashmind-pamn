@@ -101,6 +101,45 @@ En la pantalla pequeña del emulador, la pregunta ocupa el centro y el progreso 
 
 Los avisos dependen de la acción que se debe corregir. Si falta el nombre del mazo, el [mensaje aparece bajo el campo](capturas/16-error-nombre-vacio.png) sin cerrar el formulario. Si se intenta estudiar sin tarjetas, el [aviso indica que hay que añadir una](capturas/17-error-mazo-sin-tarjetas.png) y el botón «+» permanece disponible en la misma pantalla.
 
+## 4. Arquitectura de la aplicación
+
+### 4.1. Elección de MVVM
+
+Elegimos el patrón Modelo–Vista–ViewModel (MVVM) porque varias pantallas dependen de los mismos datos. Al añadir una tarjeta, por ejemplo, cambia tanto el contenido del mazo como el contador que aparece en la lista principal. Si cada pantalla mantuviera su propia copia, habría que coordinar ambas actualizaciones desde la interfaz. En FlashMind, las pantallas reciben los datos de un estado común y envían las acciones del estudiante al ViewModel.
+
+### 4.2. Componentes y comunicación
+
+```mermaid
+flowchart TD
+    V["Vista · MainActivity y pantallas Compose"]
+    VM["FlashMindViewModel"]
+    M["Reglas · FlashMindValidator y StudySessionState"]
+    R["FlashMindRepository · implementación SqliteFlashMindRepository"]
+    DB["FlashMindDbHelper · SQLite"]
+    V -->|Acciones del estudiante| VM
+    VM -->|FlashMindUiState| V
+    VM -->|Validación y progreso| M
+    VM -->|Consultas y cambios| R
+    R -->|Mazos y tarjetas| VM
+    R -->|Lecturas y escrituras| DB
+    DB -->|Datos locales| R
+```
+
+*Figura 3. Comunicación entre los componentes de FlashMind. Las flechas indican el sentido de las acciones y de los datos.*
+
+- **Vista.** [MainActivity](../app/src/main/java/com/pamn/flashmind/MainActivity.kt) observa `uiState` con `collectAsState()`. La función `FlashMindApp` muestra la pantalla indicada por `currentScreen` y conecta sus botones con las acciones del ViewModel.
+- **ViewModel.** [FlashMindViewModel](../app/src/main/java/com/pamn/flashmind/ui/FlashMindViewModel.kt) coordina la navegación y publica el estado mediante `StateFlow`. El estado incluye los mazos, las tarjetas del mazo seleccionado, la sesión en curso, el indicador de carga y los mensajes de error.
+- **Modelo.** [FlashMindValidator](../app/src/main/java/com/pamn/flashmind/model/FlashMindValidator.kt) comprueba las entradas y [StudySessionState](../app/src/main/java/com/pamn/flashmind/model/StudySessionState.kt) gestiona el avance y el cálculo de aciertos. Esta separación permite probar las reglas con JUnit sin abrir el emulador.
+- **Acceso a datos.** El ViewModel depende de la interfaz `FlashMindRepository`. Al crear el ViewModel, `MainActivity` le proporciona un [repositorio SQLite](../app/src/main/java/com/pamn/flashmind/data/SqliteFlashMindRepository.kt) que delega las consultas en `FlashMindDbHelper`. Así, las pantallas no necesitan conocer las tablas ni las sentencias SQL.
+
+### 4.3. Ejemplo de funcionamiento al crear un mazo
+
+1. El estudiante pulsa «Crear». El ViewModel comprueba el nombre con `validateDeckTitle`. Si está vacío, actualiza `errorMessage` y termina la operación antes de acceder a SQLite.
+2. Si el nombre es válido, el ViewModel inicia una corrutina en `viewModelScope`. El repositorio realiza la inserción en `Dispatchers.IO` y vuelve a consultar los mazos.
+3. El repositorio publica la lista actualizada en `decks`. El ViewModel observa ese flujo y copia la lista en `FlashMindUiState`. Compose actualiza la pantalla y el estudiante ve el nuevo mazo.
+
+La validación y el guardado son dos pasos distintos. El valor `true` que devuelve `createDeck` indica que el nombre superó la validación. Si la escritura falla después, el ViewModel comunica «Error al guardar el mazo» mediante el estado de la interfaz.
+
 ## 8. Proceso de desarrollo y gestión del proyecto
 
 ### Organización del equipo y aportaciones individuales

@@ -340,3 +340,23 @@ En la primera implementación, `FlashMindViewModel` comprobaba directamente si e
 Como la misma herramienta generó las reglas y sus pruebas, contrastamos los resultados con los requisitos y con el comportamiento de la aplicación. Por ejemplo, la prueba unitaria comprueba que un nombre vacío devuelve un error. En el emulador verificamos además que el formulario permanecía abierto y que el aviso aparecía junto al campo que había que corregir (P09). Para comprobar el cálculo del porcentaje, comparamos los dos aciertos de cuatro tarjetas con el 50 % mostrado en la pantalla de resultados (P08).
 
 En la documentación, pedimos a Codex que redactara en español el registro de pruebas a partir de las capturas. Al revisar la memoria, distinguimos las funciones observadas en el emulador de las identificadas mediante la lectura del código. Por ejemplo, documentamos la regla de borrado en cascada de SQLite y dejamos pendiente su comprobación manual.
+
+## 10. Conclusiones y trabajo futuro
+
+### 10.1. Cumplimiento de los objetivos
+
+Con FlashMind conseguimos que un estudiante pueda preparar un mazo y completar una sesión de repaso en el mismo dispositivo. En las pruebas P01 a P07 creamos el mazo «PAMN», añadimos una tarjeta y llegamos al resultado final. En P08 comprobamos que, al marcar dos de cuatro tarjetas como conocidas, la aplicación mostraba un 50 %. Este porcentaje resume la valoración del estudiante en esa sesión. Para saber si recuerda mejor el contenido a largo plazo habría que comparar varios repasos.
+
+Los diez casos manuales dieron el resultado previsto y se superaron las trece pruebas unitarias. En particular, los casos P09 y P10 mostraron que la aplicación orienta al estudiante cuando falta el nombre del mazo o cuando intenta estudiar sin tarjetas. El almacenamiento local permite prescindir de un servidor, aunque queda por verificar de forma específica que los datos se conservan tras cerrar y volver a abrir la aplicación sin conexión.
+
+### 10.2. Dificultades y aprendizajes
+
+Una de las dificultades fue poner en marcha el emulador en Windows. Mientras resolvíamos los problemas de arranque, pudimos comprobar la lógica de estudio sin depender del dispositivo virtual. Cuando conseguimos ejecutar la aplicación, revisamos aspectos que los tests de lógica no podían mostrar, como la posición de los avisos y la posibilidad de corregir una entrada sin abandonar el formulario.
+
+La división del trabajo entre programación y pruebas nos ayudó a distinguir dos preguntas: ¿detecta el código una entrada incorrecta? ¿Entiende el estudiante cómo corregirla? Al revisar juntos los casos de error, aprendimos a comprobar ambas cosas y a guardar una evidencia de lo que aparecía en pantalla.
+
+### 10.3. Prioridades para una próxima versión
+
+1. **Proteger el material de estudio.** Antes de modificar el esquema de SQLite, preparar una migración y comprobar que conserva los mazos y las tarjetas existentes. Probar también que al eliminar un mazo se borran únicamente sus tarjetas.
+2. **Ampliar las pruebas de uso.** Repetir el recorrido en un teléfono físico y en Android 8.0, la versión mínima compatible. Comprobar con TalkBack y texto ampliado que se pueden leer las preguntas y utilizar los botones de evaluación.
+3. **Comparar sesiones de un mismo mazo.** Como mejora posterior, guardar localmente la fecha, los aciertos y el total de tarjetas de cada repaso. Esto permitiría consultar la evolución de la autoevaluación sin crear una cuenta. La versión entregada solo muestra el resultado de la sesión actual.

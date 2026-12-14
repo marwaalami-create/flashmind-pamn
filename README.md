@@ -1,6 +1,6 @@
 # FlashMind
 
-**Autora** · Marwa Alami<br>
+**Autores** · Marwa Alami y Chakir Aboudou<br>
 **Asignatura** · Programación de Aplicaciones Móviles Nativas (PAMN)
 
 FlashMind es una aplicación nativa de Android para repasar con tarjetas de pregunta y respuesta. Su objetivo es ayudar a estudiar por temas y comprobar al final de cada sesión cuántas respuestas se recordaban. Los mazos y las tarjetas se guardan en el dispositivo y se pueden consultar sin conexión.

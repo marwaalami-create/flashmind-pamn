@@ -360,3 +360,26 @@ La división del trabajo entre programación y pruebas nos ayudó a distinguir d
 1. **Proteger el material de estudio.** Antes de modificar el esquema de SQLite, preparar una migración y comprobar que conserva los mazos y las tarjetas existentes. Probar también que al eliminar un mazo se borran únicamente sus tarjetas.
 2. **Ampliar las pruebas de uso.** Repetir el recorrido en un teléfono físico y en Android 8.0, la versión mínima compatible. Comprobar con TalkBack y texto ampliado que se pueden leer las preguntas y utilizar los botones de evaluación.
 3. **Comparar sesiones de un mismo mazo.** Como mejora posterior, guardar localmente la fecha, los aciertos y el total de tarjetas de cada repaso. Esto permitiría consultar la evolución de la autoevaluación sin crear una cuenta. La versión entregada solo muestra el resultado de la sesión actual.
+
+## Fuentes consultadas
+
+### Enunciado y materiales de la asignatura
+
+El enunciado *Trabajo final PAMN. Desarrollo de una aplicación móvil nativa* (PDF facilitado en la asignatura) establece los requisitos de entrega, la estructura de la memoria y los criterios para la defensa.
+
+Para revisar los capítulos técnicos consultamos los siguientes materiales de *Programación de Aplicaciones Móviles Nativas* el 14 de diciembre de 2026.
+
+- [Diseño de interfaces](https://mltechdrawer.github.io/PAMN/Bloque1_Ingenieria_Apps/diseno_interfaces/diseno_interfaces/). Principios de diseño móvil y decisiones de interacción (capítulo 3).
+- [Arquitectura](https://mltechdrawer.github.io/PAMN/Bloque1_Ingenieria_Apps/ciclo_vida_arquitectura/arquitectura/). Separación de responsabilidades y elección de MVVM (capítulo 4).
+- [Bases de datos para aplicaciones móviles nativas](https://mltechdrawer.github.io/PAMN/Bloque2_Desarrollo_Apps/bases_datos/). Persistencia local y modelo relacional con SQLite (capítulo 5).
+- [Corrutinas y Dispatchers en Kotlin](https://mltechdrawer.github.io/PAMN/Bloque2_Desarrollo_Apps/corrutinas_kotlin/). Ejecución de operaciones de entrada y salida fuera del hilo principal (capítulo 6).
+- [Calidad del software](https://mltechdrawer.github.io/PAMN/Bloque2_Desarrollo_Apps/calidad_software/). Verificación durante el desarrollo y evaluación de resultados (capítulo 7).
+
+### Documentación y evidencias del proyecto
+
+Alami, Marwa y Aboudou, Chakir. *FlashMind* (2026). [Repositorio del proyecto](https://github.com/marwaalami-create/flashmind-pamn).
+
+- [Diseño y requisitos](diseno.md). Requisitos iniciales y navegación prevista (capítulos 2 y 3).
+- [Código de la aplicación](../app/src/main/java/com/pamn/flashmind). Implementación de las pantallas, el estado de estudio y el almacenamiento (capítulos 4 a 6).
+- [Pruebas unitarias](../app/src/test/java/com/pamn/flashmind) y [registro de pruebas manuales](pruebas.md). Casos comprobados y capturas del emulador (capítulos 7 y 10).
+- [Hitos](https://github.com/marwaalami-create/flashmind-pamn/milestones?state=all) y [solicitudes de incorporación](https://github.com/marwaalami-create/flashmind-pamn/pulls?q=is%3Apr+is%3Amerged). Historial de desarrollo y revisión de cambios (capítulos 8 y 9).

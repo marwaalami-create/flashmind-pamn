@@ -7,7 +7,7 @@ Programación de Aplicaciones Móviles Nativas (PAMN)
 Escuela de Ingeniería Informática  
 Grado en Ingeniería Informática
 
-**Autores** · Marwa Alami y Chakir Aboudou  
+**Grupo** · P22<br>
 **Curso académico** · 2026/2027
 
 ---

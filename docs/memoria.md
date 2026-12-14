@@ -289,11 +289,37 @@ El registro de esta ejecución no recoge fallos que requirieran correcciones. La
 
 ## 8. Proceso de desarrollo y gestión del proyecto
 
-### Organización del equipo y aportaciones individuales
+### 8.1. Etapas y seguimiento en GitHub
+
+Organizamos el trabajo en cuatro hitos. En [Análisis y diseño](https://github.com/marwaalami-create/flashmind-pamn/milestone/1) definimos los requisitos y el recorrido entre pantallas. En [Implementación](https://github.com/marwaalami-create/flashmind-pamn/milestone/2) empezamos por la persistencia para que las pantallas pudieran trabajar con datos reales. Después añadimos la gestión de mazos y, por último, la sesión de estudio y los resultados.
+
+En [Pruebas](https://github.com/marwaalami-create/flashmind-pamn/milestone/3) separamos la comprobación de las reglas con JUnit de la revisión de la interfaz en el emulador. En [Preparación de la entrega](https://github.com/marwaalami-create/flashmind-pamn/milestone/4) reunimos las instrucciones para ejecutar FlashMind en el README y documentamos las decisiones técnicas en esta memoria.
+
+Cada incidencia describe una tarea. La rama permite consultar los cambios y la solicitud de incorporación (*pull request*) muestra cómo se integraron en `main`.
+
+| Trabajo | Incidencia | Rama | Pull request |
+| --- | --- | --- | --- |
+| Proyecto Android con Compose | [#3](https://github.com/marwaalami-create/flashmind-pamn/issues/3) | [setup/proyecto-base](https://github.com/marwaalami-create/flashmind-pamn/tree/setup/proyecto-base) | [#4](https://github.com/marwaalami-create/flashmind-pamn/pull/4) |
+| Requisitos y navegación | [#1](https://github.com/marwaalami-create/flashmind-pamn/issues/1), [#2](https://github.com/marwaalami-create/flashmind-pamn/issues/2) | [docs/analisis-diseno](https://github.com/marwaalami-create/flashmind-pamn/tree/docs/analisis-diseno) | [#5](https://github.com/marwaalami-create/flashmind-pamn/pull/5) |
+| Modelos y SQLite | [#6](https://github.com/marwaalami-create/flashmind-pamn/issues/6) | [feat/datos-sqlite](https://github.com/marwaalami-create/flashmind-pamn/tree/feat/datos-sqlite) | [#9](https://github.com/marwaalami-create/flashmind-pamn/pull/9) |
+| ViewModel, mazos y detalle | [#7](https://github.com/marwaalami-create/flashmind-pamn/issues/7) | [feat/mazos-detalle-ui](https://github.com/marwaalami-create/flashmind-pamn/tree/feat/mazos-detalle-ui) | [#10](https://github.com/marwaalami-create/flashmind-pamn/pull/10) |
+| Estudio y resultados | [#8](https://github.com/marwaalami-create/flashmind-pamn/issues/8) | [feat/estudio-navegacion](https://github.com/marwaalami-create/flashmind-pamn/tree/feat/estudio-navegacion) | [#11](https://github.com/marwaalami-create/flashmind-pamn/pull/11) |
+| Pruebas unitarias | [#12](https://github.com/marwaalami-create/flashmind-pamn/issues/12) | [test/pruebas-unitarias](https://github.com/marwaalami-create/flashmind-pamn/tree/test/pruebas-unitarias) | [#14](https://github.com/marwaalami-create/flashmind-pamn/pull/14) |
+| Pruebas en el emulador | [#13](https://github.com/marwaalami-create/flashmind-pamn/issues/13) | [test/pruebas-manuales](https://github.com/marwaalami-create/flashmind-pamn/tree/test/pruebas-manuales) | [#15](https://github.com/marwaalami-create/flashmind-pamn/pull/15) |
+| README | [#16](https://github.com/marwaalami-create/flashmind-pamn/issues/16) | [docs/readme](https://github.com/marwaalami-create/flashmind-pamn/tree/docs/readme) | [#17](https://github.com/marwaalami-create/flashmind-pamn/pull/17) |
+| Memoria final | [#18](https://github.com/marwaalami-create/flashmind-pamn/issues/18) | [docs/memoria-final](https://github.com/marwaalami-create/flashmind-pamn/tree/docs/memoria-final) | En elaboración |
+
+### 8.2. Ajustes durante las pruebas
+
+Al revisar las primeras 15 capturas vimos que documentaban el recorrido de estudio, pero faltaban evidencias de las validaciones. Antes de cerrar la incidencia #13, añadimos dos comprobaciones en el emulador: crear un mazo sin nombre e intentar estudiar un mazo vacío. Así completamos el registro con los casos P09 y P10 y sus dos capturas.
+
+### 8.3. Organización del equipo y aportaciones individuales
 
 Desarrollamos FlashMind en pareja. Marwa Alami trabajó principalmente en la implementación y comprobó el funcionamiento del código. Mientras Marwa trabajaba en el ordenador, Chakir Aboudou siguió el desarrollo paso a paso y probó la aplicación desde la perspectiva del usuario. Cuando detectaba un fallo, lo señalaba y los dos trabajábamos juntos para corregirlo.
 
 También compartimos la preparación de la memoria. Marwa organizó los apartados y preparó el esquema. Chakir se centró en desarrollar las explicaciones en español a partir de ese esquema.
+
+Trabajamos juntos en un mismo ordenador. Por eso, el historial de Git refleja los cambios registrados desde ese equipo, pero no permite atribuir por separado las pruebas, las decisiones compartidas y la revisión de los textos.
 
 ## 9. Uso de herramientas de IA generativa
 

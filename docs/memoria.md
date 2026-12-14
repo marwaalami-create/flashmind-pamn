@@ -62,6 +62,45 @@ Conservamos los identificadores del [diseño inicial](diseno.md) para relacionar
 
 Las pruebas manuales documentan el recorrido principal y dos errores de uso. La revisión del código aporta información adicional, pero faltan pruebas manuales específicas del borrado de tarjetas y mazos, de la conservación de datos tras reiniciar sin conexión y de la accesibilidad con texto ampliado y lector de pantalla. Tampoco se ha documentado una ejecución en la versión mínima de Android.
 
+## 3. Diseño de la interfaz y experiencia de usuario
+
+### 3.1. Diseño inicial y navegación
+
+Antes de implementar las pantallas, definimos qué podía hacer el estudiante en cada una y cómo pasaría de una a otra. La [propuesta inicial de navegación](https://github.com/marwaalami-create/flashmind-pamn/blob/7b3c335/docs/diseno.md#3-flujo-de-pantallas-y-navegación) se incorporó al proyecto en la [solicitud de cambios 5](https://github.com/marwaalami-create/flashmind-pamn/pull/5). El documento recoge el flujo de uso. No se han localizado prototipos gráficos de esa etapa.
+
+```mermaid
+flowchart TD
+    A[Mazos] -->|Seleccionar| B[Detalle del mazo]
+    B -->|Volver| A
+    B -->|Estudiar con tarjetas| C[Sesión de estudio]
+    C -->|Volver| B
+    C -->|Evaluar la última tarjeta| D[Resultados]
+    D -->|Repetir mazo| C
+    D -->|Volver a mazos| A
+```
+
+*Figura 1. Adaptación del flujo de navegación documentado antes de implementar la interfaz.*
+
+### 3.2. Del diseño a la aplicación
+
+Conservamos las cuatro pantallas previstas. La siguiente secuencia muestra el recorrido real por el mazo «Kotlin y Android».
+
+| Mazos | Detalle del mazo | Estudio | Resultados |
+| :---: | :---: | :---: | :---: |
+| <img src="capturas/11-mazos-actualizados.png" width="160" alt="Mazos disponibles y cantidad de tarjetas"> | <img src="capturas/12-tarjetas-kotlin.png" width="160" alt="Preguntas y respuestas de Kotlin y Android"> | <img src="capturas/13-pregunta-kotlin.png" width="160" alt="Primera pregunta con la respuesta oculta"> | <img src="capturas/15-resultados-50.png" width="160" alt="Dos aciertos y dos fallos"> |
+
+*Figura 2. Capturas de la aplicación en el emulador Android.*
+
+El diseño inicial preveía indicar cuántas tarjetas contenía cada mazo. En la pantalla de detalle integramos esa cifra en el botón «Estudiar (4)». Así, antes de empezar, el estudiante puede estimar la duración del repaso sin contar las tarjetas de la lista. El diálogo previsto como «Añadir tarjeta» aparece en la aplicación como [«Nueva tarjeta»](capturas/06-nueva-tarjeta.png), en consonancia con [«Nuevo mazo»](capturas/03-datos-del-mazo.png).
+
+En el detalle se ven juntas cada pregunta y su respuesta para facilitar la revisión del material. Durante el estudio, la respuesta queda oculta. El estudiante puede tocar la tarjeta o pulsar «Ver respuesta». El botón hace visible esta posibilidad incluso si no se descubre el gesto. Al [revelar la respuesta](capturas/14-respuesta-kotlin.png), la pregunta sigue visible para poder comparar ambas antes de elegir «La sabía» o «No la sabía».
+
+### 3.3. Legibilidad, accesibilidad y errores
+
+En la pantalla pequeña del emulador, la pregunta ocupa el centro y el progreso aparece en la parte superior. Los botones de autoevaluación combinan texto y color para distinguir las dos opciones. Los iconos de creación y eliminación incluyen descripciones para los lectores de pantalla. Queda pendiente comprobar la navegación con TalkBack y la legibilidad al ampliar el texto.
+
+Los avisos dependen de la acción que se debe corregir. Si falta el nombre del mazo, el [mensaje aparece bajo el campo](capturas/16-error-nombre-vacio.png) sin cerrar el formulario. Si se intenta estudiar sin tarjetas, el [aviso indica que hay que añadir una](capturas/17-error-mazo-sin-tarjetas.png) y el botón «+» permanece disponible en la misma pantalla.
+
 ## 8. Proceso de desarrollo y gestión del proyecto
 
 ### Organización del equipo y aportaciones individuales

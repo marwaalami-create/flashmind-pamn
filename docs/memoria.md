@@ -194,6 +194,53 @@ Al abrir la base de datos, `onConfigure` activa las claves foráneas. Cuando el 
 
 En la versión actual, `onUpgrade` elimina las dos tablas y vuelve a crearlas. Si se incrementara la versión de la base de datos con este método, se perdería el material creado por el estudiante. Antes de publicar un cambio de esquema habría que implementar y probar una migración que conserve los datos.
 
+## 6. Desarrollo e implementación
+
+### 6.1. Organización del código y bibliotecas
+
+El módulo `app` contiene la aplicación Android. El código Kotlin se organiza en el paquete [com.pamn.flashmind](../app/src/main/java/com/pamn/flashmind). Para localizar una función, partimos de la acción del usuario y seguimos su recorrido hasta la clase que la resuelve.
+
+| Ubicación | Responsabilidad y ejemplo |
+| --- | --- |
+| `MainActivity.kt` | Inicia la interfaz y gestiona el botón Atrás de Android mediante `BackHandler`. |
+| `ui/screens/` y `ui/theme/` | Contienen las cuatro pantallas y el tema visual. Jetpack Compose permite describir la interfaz en función del estado y Material 3 aporta componentes como los diálogos. |
+| `ui/` | `FlashMindViewModel` recibe las acciones y actualiza `FlashMindUiState`. AndroidX Lifecycle vincula las corrutinas de `viewModelScope` al ciclo de vida del ViewModel. |
+| `model/` | Define los mazos y las tarjetas, valida los formularios y calcula el progreso de cada sesión. |
+| `data/` | Define las operaciones del repositorio y las implementa con las API de SQLite de Android. |
+
+La [configuración del módulo](../app/build.gradle.kts) y el [catálogo de versiones](../gradle/libs.versions.toml) recogen las dependencias. Las pruebas de lógica se encuentran en [app/src/test](../app/src/test) y utilizan JUnit 4. El repaso funciona con datos locales, por lo que no requiere autenticación, servicios web ni claves de API. Tampoco necesita acceso a la cámara, la ubicación o los sensores.
+
+### 6.2. Estado local y estado compartido
+
+Al abrir «Nuevo mazo», el título que se está escribiendo solo interesa al formulario. En [MazosScreen.kt](../app/src/main/java/com/pamn/flashmind/ui/screens/MazosScreen.kt) usamos `remember` y `mutableStateOf` para conservar ese texto mientras Compose vuelve a dibujar el formulario. Si se cancela el diálogo, no se guarda ningún mazo.
+
+En cambio, la lista de mazos afecta a varias pantallas. El ViewModel mantiene una versión modificable del estado y expone un `StateFlow` de solo lectura. Por ejemplo, al añadir una tarjeta deben cambiar tanto el contenido del detalle como el contador que aparecerá al volver a «Mazos».
+
+### 6.3. Guardar una tarjeta sin bloquear la interfaz
+
+Al pulsar «Guardar», el ViewModel comprueba que haya un mazo seleccionado y valida la pregunta y la respuesta. Si los datos son válidos, inicia una corrutina con `viewModelScope.launch`. Este fragmento de [SqliteFlashMindRepository.kt](../app/src/main/java/com/pamn/flashmind/data/SqliteFlashMindRepository.kt) muestra dónde se realiza la escritura.
+
+```kotlin
+override suspend fun addCard(deckId: Long, question: String, answer: String): Long =
+    withContext(ioDispatcher) {
+        mutex.withLock {
+            val cardId = dbHelper.insertCard(deckId, question, answer)
+            _decks.value = dbHelper.getAllDecks()
+            cardId
+        }
+    }
+```
+
+La función es suspendible. El cambio al contexto de entrada y salida se produce en `withContext(ioDispatcher)`, que utiliza `Dispatchers.IO` por defecto. Así, la escritura y la consulta posterior se ejecutan fuera del hilo principal. El `Mutex` evita que otra operación del mismo repositorio que usa ese bloqueo se intercale entre ambas. Este bloqueo no equivale a una transacción de SQLite.
+
+El repositorio publica la lista de mazos con los contadores actualizados. Por su parte, el ViewModel vuelve a consultar las tarjetas del mazo y actualiza `selectedDeckCards`. Si la operación genera una excepción, el estado recoge el mensaje «Error al guardar la tarjeta».
+
+### 6.4. Avance de la sesión de estudio
+
+En [StudySessionState.kt](../app/src/main/java/com/pamn/flashmind/model/StudySessionState.kt), mostrar la respuesta y evaluar la tarjeta son acciones distintas. `revealAnswer()` solo cambia la visibilidad de la respuesta. Al pulsar «La sabía» o «No la sabía», `answerCurrentCard()` devuelve una copia del estado con el contador correspondiente incrementado, avanza una posición y oculta la respuesta de la siguiente tarjeta.
+
+Por ejemplo, si el estudiante marca como conocida la primera tarjeta de un mazo de cuatro, pasa a la segunda con un acierto. Cuando el índice alcanza el tamaño de la lista, la sesión termina. A partir de ese momento, una llamada adicional a `answerCurrentCard()` devuelve el mismo estado y evita contar dos veces la última respuesta.
+
 ## 8. Proceso de desarrollo y gestión del proyecto
 
 ### Organización del equipo y aportaciones individuales
